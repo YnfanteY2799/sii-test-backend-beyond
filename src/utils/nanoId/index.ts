@@ -1,36 +1,3 @@
-/**
- * Generates a cryptographically secure random ID with exceptional performance
- *
- * @param {number} size - Length of the generated ID (default: 21)
- * @param {string|Symbol} [alphabet] - Custom alphabet or predefined alphabet symbol (default: URL-safe alphabet)
- * @returns {string} A cryptographically secure unique random ID
- *
- * @example
- * // Default usage (21 character ID with URL-safe alphabet)
- * import { generateNanoID } from './nanoid';
- * const id = generateNanoID();
- * // => "JVxF3bDr9SHbmv6FLkM5c"
- *
- * @example
- * // Custom length (10 characters)
- * const shortId = generateNanoID(10);
- * // => "X1c5DwMj9r"
- *
- * @example
- * // Using predefined alphabets
- * const safeId = generateNanoID(16, ALPHABET.NO_CONFUSION);
- * // => "AhG7TpJrXmQfWk9B"
- *
- * @example
- * // Custom alphabet
- * const hexId = generateNanoID(16, "0123456789abcdef");
- * // => "a7d53f8e2c0b4916"
- *
- * @throws {Error} If size is not a positive integer
- * @throws {Error} If secure random generation is not supported in the environment
- * @throws {Error} If alphabet length is less than 2
- */
-
 // Predefined alphabets for common use cases
 export const ALPHABET = {
 	DEFAULT: "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_",
@@ -50,9 +17,7 @@ const MIN_RECOMMENDED_ENTROPY = 64;
  */
 function getSecureRandomValues(buffer: Uint8Array): Uint8Array {
 	// Browser environment
-	if (typeof crypto !== "undefined" && crypto.getRandomValues) {
-		return crypto.getRandomValues(buffer);
-	}
+	if (typeof crypto !== "undefined" && crypto.getRandomValues) return crypto.getRandomValues(buffer);
 
 	// Node.js environment
 	if (typeof process === "object" && process.versions && process.versions.node) {
@@ -67,9 +32,7 @@ function getSecureRandomValues(buffer: Uint8Array): Uint8Array {
 	}
 
 	// Web worker or other environment
-	if (typeof self === "object" && self.crypto && self.crypto.getRandomValues) {
-		return self.crypto.getRandomValues(buffer);
-	}
+	if (typeof self === "object" && self.crypto && self.crypto.getRandomValues) return self.crypto.getRandomValues(buffer);
 
 	throw new Error("Secure random number generation not supported in this environment. Consider using a polyfill.");
 }
@@ -161,9 +124,7 @@ function generatePowerOf2ID(size: number, alphabet: string): string {
 		getSecureRandomValues(bytes);
 
 		// No rejection sampling needed for power-of-2 alphabets
-		for (let i = 0; i < size; i++) {
-			result += alphabet[bytes[i] & mask];
-		}
+		for (let i = 0; i < size; i++) result += alphabet[bytes[i] & mask];
 
 		return result;
 	} else {
